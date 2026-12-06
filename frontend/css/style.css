@@ -1,0 +1,140 @@
+:root {
+    --tl-blue: #005BAC;
+    --tl-blue-dark: #004482;
+    --tl-blue-light: #E8F2FC;
+    --tl-red: #E31E24;
+    --sidebar-bg: #0F172A;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F1F5F9;
+    color: #0F172A;
+    margin: 0;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* Sidebar Nav Active State */
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    color: #94A3B8;
+    font-weight: 500;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    border: 1px solid transparent;
+}
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #F8FAFC;
+}
+.nav-item.active {
+    background: linear-gradient(135deg, #005BAC 0%, #0284C7 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(0, 91, 172, 0.35);
+}
+
+/* Pill Tabs */
+.cat-pill {
+    padding: 6px 14px;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+.cat-pill:hover {
+    border-color: #005BAC;
+    color: #005BAC;
+}
+.cat-pill.active {
+    background: #005BAC;
+    border-color: #005BAC;
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(0, 91, 172, 0.25);
+}
+
+/* Sub-tabs (Kho / Danh mục) */
+.subtab-btn {
+    padding: 10px 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #64748B;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.subtab-btn:hover {
+    color: #005BAC;
+}
+.subtab-btn.active {
+    color: #005BAC;
+    border-bottom-color: #005BAC;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.toast-item {
+    animation: slideInRight 0.25s ease-out;
+}
+
+/* Print Layout for Invoice & Import Slip */
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+    #print-area, #print-area * {
+        visibility: visible !important;
+    }
+    #print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        padding: 20px !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+}

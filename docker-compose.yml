@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: thienlong_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: qlvpp_thienlong
+      POSTGRES_USER: thienlong_user
+      POSTGRES_PASSWORD: thienlong_password_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thienlong_user -d qlvpp_thienlong"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: thienlong_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://thienlong_user:thienlong_password_2026@db:5432/qlvpp_thienlong
+      JWT_SECRET: thienlong_vpp_secret_key_nhom16_haui_2026
+    ports:
+      - "8000:8000"
+
+  adminer:
+    image: adminer:4
+    container_name: thienlong_adminer
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8080:8080"
+
+volumes:
+  pg_data:
