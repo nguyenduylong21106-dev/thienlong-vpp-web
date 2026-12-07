@@ -1,137 +1,129 @@
-:root {
-    --tl-blue: #005BAC;
-    --tl-blue-dark: #004482;
-    --tl-blue-light: #E8F2FC;
-    --tl-red: #E31E24;
-    --sidebar-bg: #0F172A;
-}
-
-* {
-    box-sizing: border-box;
-}
-
 body {
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #F1F5F9;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: #0F172A;
-    margin: 0;
+    background-color: #F1F5F9;
 }
 
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
-    border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
+.fade-in {
+    animation: fadeIn 0.2s ease-out;
 }
 
-/* Sidebar Nav Active State */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Sidebar Nav Item */
 .nav-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 10px;
-    color: #94A3B8;
-    font-weight: 500;
-    font-size: 0.9rem;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #CBD5E1;
     cursor: pointer;
-    transition: all 0.18s ease;
-    border: 1px solid transparent;
-}
-.nav-item:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: #F8FAFC;
-}
-.nav-item.active {
-    background: linear-gradient(135deg, #005BAC 0%, #0284C7 100%);
-    color: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(0, 91, 172, 0.35);
+    transition: all 0.15s ease;
+    user-select: none;
 }
 
-/* Pill Tabs */
-.cat-pill {
-    padding: 6px 14px;
-    border-radius: 9999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    border: 1px solid #E2E8F0;
-    background: #FFFFFF;
-    color: #475569;
-    cursor: pointer;
+.nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.nav-item.active {
+    background-color: #005BAC;
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(0, 91, 172, 0.35);
+}
+
+/* Sub-tabs in Quản lý Kho */
+.subtab-btn {
+    padding: 0.9rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #64748B;
+    border-bottom: 2.5px solid transparent;
     transition: all 0.15s ease;
     white-space: nowrap;
 }
-.cat-pill:hover {
-    border-color: #005BAC;
-    color: #005BAC;
-}
-.cat-pill.active {
-    background: #005BAC;
-    border-color: #005BAC;
-    color: #FFFFFF;
-    box-shadow: 0 2px 8px rgba(0, 91, 172, 0.25);
-}
 
-/* Sub-tabs (Kho / Danh mục) */
-.subtab-btn {
-    padding: 10px 18px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: #64748B;
-    border-bottom: 2px solid transparent;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
 .subtab-btn:hover {
     color: #005BAC;
 }
+
 .subtab-btn.active {
     color: #005BAC;
     border-bottom-color: #005BAC;
 }
 
-/* Animations */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-.fade-in {
-    animation: fadeIn 0.2s ease-out;
-}
-
-@keyframes slideInRight {
-    from { opacity: 0; transform: translateX(30px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-.toast-item {
-    animation: slideInRight 0.25s ease-out;
+/* Category Pills in POS */
+.cat-pill {
+    padding: 0.45rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid #E2E8F0;
+    background-color: #FFFFFF;
+    color: #475569;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
 }
 
-/* Print Layout for Invoice & Import Slip */
+.cat-pill:hover {
+    border-color: #005BAC;
+    color: #005BAC;
+}
+
+.cat-pill.active {
+    background-color: #005BAC;
+    border-color: #005BAC;
+    color: #FFFFFF;
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+/* Print Layout for Invoices & Import Slips */
 @media print {
     body * {
         visibility: hidden !important;
     }
-    #print-area, #print-area * {
+    #modal-overlay,
+    #modal-overlay * {
         visibility: visible !important;
     }
-    #print-area {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        padding: 20px !important;
+    #modal-overlay {
+        position: static !important;
+        inset: auto !important;
         background: #FFFFFF !important;
+        padding: 0 !important;
+        display: block !important;
+    }
+    #modal-box {
         box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
         border: none !important;
     }
     .no-print {

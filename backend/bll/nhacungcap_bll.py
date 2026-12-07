@@ -1,48 +1,52 @@
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from backend.dal.nhacungcap_dal import NhaCungCapDAL
 
 
 class NhaCungCapBLL:
+    """Tầng xử lý nghiệp vụ (BLL) – Quản lý Nhà cung cấp."""
+
     def __init__(self):
-        self.dal = NhaCungCapDAL()
+        self.ncc_dal = NhaCungCapDAL()
 
-    def lay_danh_sach(self, search: str = "") -> List[Dict[str, Any]]:
-        return self.dal.get_all(search=search)
+    def lay_danh_sach(self) -> List[Dict[str, Any]]:
+        return self.ncc_dal.get_all()
 
-    def them_nha_cung_cap(self, ma_ncc: Optional[str], ten_ncc: str, so_dien_thoai: str, dia_chi: str) -> Dict[str, Any]:
-        code = (ma_ncc or "").strip().upper()
-        name = (ten_ncc or "").strip()
-        phone = (so_dien_thoai or "").strip()
-        addr = (dia_chi or "").strip()
+    def them_nha_cung_cap(
+        self, ma_ncc: str, ten_ncc: str, so_dien_thoai: str, dia_chi: str
+    ) -> Dict[str, Any]:
+        ma_ncc = (ma_ncc or "").strip().upper()
+        ten_ncc = (ten_ncc or "").strip()
+        so_dien_thoai = (so_dien_thoai or "").strip()
+        dia_chi = (dia_chi or "").strip()
 
-        if not code or not name:
-            raise ValueError("Vui lòng nhập đầy đủ Mã NCC và Tên nhà cung cấp.")
-        if not phone or not addr:
-            raise ValueError("Vui lòng nhập đầy đủ Số điện thoại và Địa chỉ nhà cung cấp.")
-        if self.dal.get_by_id(code):
-            raise ValueError(f"Mã nhà cung cấp '{code}' đã tồn tại.")
+        if not ma_ncc or not ten_ncc or not so_dien_thoai or not dia_chi:
+            raise ValueError("Vui lòng nhập đầy đủ Mã NCC, Tên nhà cung cấp, Số điện thoại và Địa chỉ.")
+        if self.ncc_dal.get_by_id(ma_ncc):
+            raise ValueError(f"Mã nhà cung cấp '{ma_ncc}' đã tồn tại trong hệ thống.")
 
-        self.dal.create(code, name, phone, addr)
-        return self.dal.get_by_id(code)  # type: ignore
+        self.ncc_dal.create(ma_ncc, ten_ncc, so_dien_thoai, dia_chi)
+        return self.ncc_dal.get_by_id(ma_ncc) or {"mancc": ma_ncc}
 
-    def cap_nhat_nha_cung_cap(self, ma_ncc: str, ten_ncc: str, so_dien_thoai: str, dia_chi: str) -> Dict[str, Any]:
-        code = (ma_ncc or "").strip().upper()
-        name = (ten_ncc or "").strip()
-        phone = (so_dien_thoai or "").strip()
-        addr = (dia_chi or "").strip()
+    def cap_nhat_nha_cung_cap(
+        self, ma_ncc: str, ten_ncc: str, so_dien_thoai: str, dia_chi: str
+    ) -> Dict[str, Any]:
+        if not self.ncc_dal.get_by_id(ma_ncc):
+            raise ValueError(f"Không tìm thấy nhà cung cấp '{ma_ncc}'.")
+        ten_ncc = (ten_ncc or "").strip()
+        so_dien_thoai = (so_dien_thoai or "").strip()
+        dia_chi = (dia_chi or "").strip()
 
-        if not self.dal.get_by_id(code):
-            raise LookupError(f"Không tìm thấy nhà cung cấp '{code}'.")
-        if not name or not phone or not addr:
+        if not ten_ncc or not so_dien_thoai or not dia_chi:
             raise ValueError("Tên nhà cung cấp, Số điện thoại và Địa chỉ không được để trống.")
 
-        self.dal.update(code, name, phone, addr)
-        return self.dal.get_by_id(code)  # type: ignore
+        self.ncc_dal.update(ma_ncc, ten_ncc, so_dien_thoai, dia_chi)
+        return self.ncc_dal.get_by_id(ma_ncc) or {"mancc": ma_ncc}
 
     def xoa_nha_cung_cap(self, ma_ncc: str) -> None:
-        code = (ma_ncc or "").strip().upper()
-        if not self.dal.get_by_id(code):
-            raise LookupError(f"Không tìm thấy nhà cung cấp '{code}'.")
-        if self.dal.has_imports(code):
-            raise ValueError("Không thể xóa nhà cung cấp đã phát sinh phiếu nhập kho.")
-        self.dal.delete(code)
+        if not self.ncc_dal.get_by_id(ma_ncc):
+            raise ValueError(f"Không tìm thấy nhà cung cấp '{ma_ncc}'.")
+        if self.ncc_dal.count_imports(ma_ncc) > 0:
+            raise ValueError(
+                f"Không thể xóa nhà cung cấp '{ma_ncc}' vì đã phát sinh phiếu nhập kho (bảo toàn lịch sử giao dịch)."
+            )
+        self.ncc_dal.delete(ma_ncc)

@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
-from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.config import FRONTEND_DIR
 from backend.dal.database import USE_POSTGRES, seed_initial_data
 from backend.routers import (
     auth_router,
@@ -17,8 +18,6 @@ from backend.routers import (
     thongke_router,
 )
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -28,7 +27,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Hệ thống Quản lý Kho và Bán hàng - VPP Thiên Long",
-    description="Ứng dụng Web kiến trúc 3 lớp (Presentation - BLL - DAL) cho cửa hàng văn phòng phẩm Thiên Long (Nhóm 16 - HaUI).",
+    description="Ứng dụng Web kiến trúc 3 lớp (Presentation - BLL - DAL) cho cửa hàng văn phòng phẩm Thiên Long (Nhóm 16 - HaUI)",
     version="2.0.0",
     lifespan=lifespan,
 )

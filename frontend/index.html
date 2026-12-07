@@ -28,7 +28,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=4">
 </head>
 <body class="min-h-screen antialiased">
 
@@ -44,7 +44,6 @@
                 <div class="absolute -bottom-20 -left-16 w-56 h-56 bg-sky-400/20 rounded-full blur-2xl"></div>
 
                 <div class="relative z-10">
-                    <!-- Thiên Long Stylized Logo Badge -->
                     <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 mb-8">
                         <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm">
                             <span class="font-extrabold text-xl tracking-tighter text-[#005BAC]">TL</span>
@@ -155,7 +154,6 @@
     <div id="app-shell" class="hidden min-h-screen flex bg-slate-100">
         <!-- Sidebar -->
         <aside class="w-64 bg-[#0F172A] text-white flex flex-col shrink-0 sticky top-0 h-screen z-30">
-            <!-- Brand -->
             <div class="px-5 py-5 border-b border-slate-800 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#005BAC] to-sky-400 flex items-center justify-center shadow-lg">
                     <span class="font-extrabold text-lg tracking-tighter text-white">TL</span>
@@ -166,7 +164,6 @@
                 </div>
             </div>
 
-            <!-- Navigation Menu -->
             <nav id="sidebar-nav" class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
                 <div class="nav-item" data-view="thongke" data-roles="Quản lý">
                     <i class="fa-solid fa-chart-pie w-5 text-center"></i>
@@ -198,7 +195,6 @@
                 </div>
             </nav>
 
-            <!-- User Footer -->
             <div class="p-4 border-t border-slate-800 bg-slate-900/60">
                 <div class="flex items-center gap-3 mb-3">
                     <div id="user-avatar" class="w-9 h-9 rounded-full bg-[#005BAC] flex items-center justify-center font-bold text-sm shrink-0">NV</div>
@@ -215,7 +211,6 @@
 
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col min-w-0">
-            <!-- Top Header Bar -->
             <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-20">
                 <div class="flex items-center gap-3">
                     <h1 id="page-title" class="text-lg font-extrabold text-slate-800">Hệ thống Quản lý</h1>
@@ -232,12 +227,10 @@
                 </div>
             </header>
 
-            <!-- Dynamic Views Container -->
             <main class="flex-1 p-5 md:p-6 overflow-x-hidden">
 
                 <!-- ==================== VIEW 1: THỐNG KÊ & BÁO CÁO ==================== -->
                 <section id="view-thongke" class="view-section hidden space-y-6 fade-in">
-                    <!-- Filter Bar -->
                     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="text-sm font-bold text-slate-700"><i class="fa-regular fa-calendar-days text-[#005BAC] mr-1.5"></i>Kỳ báo cáo:</span>
@@ -258,7 +251,6 @@
                         </div>
                     </div>
 
-                    <!-- KPI Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
                             <div class="flex items-center justify-between mb-3">
@@ -300,7 +292,6 @@
                         </div>
                     </div>
 
-                    <!-- Charts Row -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <div class="lg:col-span-8 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
                             <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2">
@@ -316,7 +307,6 @@
                         </div>
                     </div>
 
-                    <!-- Bottom Tables Row -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
                             <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
@@ -359,12 +349,10 @@
                     </div>
                 </section>
 
-                <!-- ==================== VIEW 2: BÁN HÀNG POS (Chuẩn Mockup Hình 2.7) ==================== -->
+                <!-- ==================== VIEW 2: BÁN HÀNG POS ==================== -->
                 <section id="view-pos" class="view-section hidden fade-in">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                        <!-- Left: Product Catalog -->
                         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-4">
-                            <!-- Search -->
                             <div class="flex gap-2">
                                 <div class="relative flex-1">
                                     <i class="fa-solid fa-barcode absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -376,10 +364,8 @@
                                 </button>
                             </div>
 
-                            <!-- Category Pills -->
                             <div id="pos-cat-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-                            <!-- Product Table -->
                             <div class="overflow-x-auto max-h-[62vh] overflow-y-auto border border-slate-100 rounded-xl">
                                 <table class="w-full text-sm text-left">
                                     <thead class="text-xs uppercase text-slate-500 bg-slate-50 sticky top-0 z-10">
@@ -397,12 +383,10 @@
                             </div>
                         </div>
 
-                        <!-- Right: Virtual Cart & Checkout -->
                         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col">
-                            <!-- Invoice Header Info -->
                             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                                 <div>
-                                    <div class="text-xs text-slate-400 uppercase font-bold">Hóa đơn: <span class="text-sm font-extrabold text-[#005BAC]" id="pos-mahd">HD00001</span></div>
+                                    <div class="text-xs text-slate-400 uppercase font-bold">Hóa đơn: <span class="text-sm font-extrabold text-[#005BAC]" id="pos-mahd">HD00128</span></div>
                                     <div class="text-[11px] text-slate-500 mt-0.5">Ngày lập: <span id="pos-ngaylap" class="font-semibold text-slate-700">--/--/----</span></div>
                                 </div>
                                 <div class="w-52">
@@ -411,7 +395,6 @@
                                 </div>
                             </div>
 
-                            <!-- Cart Table -->
                             <div class="my-3 overflow-y-auto max-h-[34vh] border border-slate-100 rounded-xl">
                                 <table class="w-full text-xs text-left">
                                     <thead class="uppercase text-slate-500 bg-slate-50 sticky top-0">
@@ -428,7 +411,6 @@
                                 </table>
                             </div>
 
-                            <!-- Summary Bar -->
                             <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3.5 flex items-center justify-between mb-3">
                                 <div>
                                     <div class="text-xs text-slate-500">Tổng số lượng: <strong id="pos-total-qty" class="text-slate-800">0</strong></div>
@@ -439,7 +421,6 @@
                                 </div>
                             </div>
 
-                            <!-- Payment Method -->
                             <div class="grid grid-cols-2 gap-2 mb-3">
                                 <button type="button" id="pm-cash" onclick="setPaymentMethod('Tiền mặt')"
                                     class="py-2 px-3 rounded-xl border-2 border-[#005BAC] bg-blue-50 text-[#005BAC] text-xs font-bold flex items-center justify-center gap-1.5 transition">
@@ -451,7 +432,6 @@
                                 </button>
                             </div>
 
-                            <!-- Cash Input Area -->
                             <div id="pos-cash-box" class="space-y-2.5 mb-4">
                                 <div class="grid grid-cols-2 gap-2.5">
                                     <div>
@@ -473,14 +453,12 @@
                                 </div>
                             </div>
 
-                            <!-- QR Box -->
                             <div id="pos-qr-box" class="hidden mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
                                 <div class="text-xs font-bold text-slate-700 mb-1">Quét mã VietQR để thanh toán chính xác</div>
                                 <img id="pos-qr-img" src="" alt="VietQR" class="w-36 h-36 mx-auto rounded-lg border border-slate-200 bg-white p-1">
                                 <div id="pos-qr-note" class="text-[11px] text-slate-500 mt-1">Nội dung: Thanh toan HD</div>
                             </div>
 
-                            <!-- Action Buttons -->
                             <div class="grid grid-cols-12 gap-2">
                                 <button type="button" onclick="clearCartConfirm()" class="col-span-4 py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs transition">
                                     <i class="fa-solid fa-trash-can mr-1"></i>HỦY ĐƠN
@@ -531,9 +509,8 @@
                     </div>
                 </section>
 
-                <!-- ==================== VIEW 4: QUẢN LÝ KHO (Chuẩn Mockup Hình 2.8 & 2.9) ==================== -->
+                <!-- ==================== VIEW 4: QUẢN LÝ KHO ==================== -->
                 <section id="view-kho" class="view-section hidden space-y-5 fade-in">
-                    <!-- Sub-tabs -->
                     <div class="bg-white rounded-2xl px-4 border border-slate-200/80 shadow-sm flex items-center gap-2 overflow-x-auto">
                         <button class="subtab-btn active" data-kho-tab="tonkho" onclick="switchKhoTab('tonkho')">
                             <i class="fa-solid fa-boxes-stacked mr-1.5"></i>Tồn kho sản phẩm
@@ -546,7 +523,6 @@
                         </button>
                     </div>
 
-                    <!-- Sub-tab A: Tồn kho -->
                     <div id="kho-tab-tonkho" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -613,7 +589,6 @@
                         </div>
                     </div>
 
-                    <!-- Sub-tab B: Lập phiếu nhập -->
                     <div id="kho-tab-lapphieu" class="hidden space-y-4">
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -635,7 +610,6 @@
                                 </div>
                             </div>
 
-                            <!-- Add Item Row -->
                             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                                 <div class="md:col-span-5">
                                     <label class="block text-xs font-bold text-slate-600 mb-1">Tìm & chọn sản phẩm nhập</label>
@@ -660,7 +634,6 @@
                                 </div>
                             </div>
 
-                            <!-- Import Items Table -->
                             <div class="overflow-x-auto border border-slate-100 rounded-xl">
                                 <table class="w-full text-sm text-left">
                                     <thead class="text-xs uppercase text-slate-500 bg-slate-50">
@@ -679,7 +652,6 @@
                                 </table>
                             </div>
 
-                            <!-- Note & Footer -->
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pt-2">
                                 <div class="md:col-span-5">
                                     <input id="pn-ghichu" type="text" placeholder="Ghi chú phiếu nhập (VD: Lô hàng giao đợt 2...)"
@@ -704,7 +676,6 @@
                         </div>
                     </div>
 
-                    <!-- Sub-tab C: Lịch sử phiếu nhập -->
                     <div id="kho-tab-lichsu" class="hidden space-y-4">
                         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3">
                             <input id="pn-history-search" type="text" placeholder="Tìm mã phiếu, nhà cung cấp, nhân viên..."
@@ -775,7 +746,7 @@
                         <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
                             <div class="flex items-center justify-between">
                                 <h3 class="font-extrabold text-slate-800"><i class="fa-solid fa-folder-tree text-[#005BAC] mr-2"></i>Danh mục sản phẩm</h3>
-                                <button id="btn-add-dm" onclick="openCategoryModal()" class="px-3 py-1.5 bg-[#005BAC] text-white text-xs font-bold rounded-lg">
+                                <button id="btn-add-dm" onclick="openCategoryModal()" class="px-3 py-1.5 bg-[#005BAC] hover:bg-[#004482] text-white text-xs font-bold rounded-lg transition">
                                     <i class="fa-solid fa-plus mr-1"></i>Thêm
                                 </button>
                             </div>
@@ -794,11 +765,11 @@
                             </div>
                         </div>
 
-                        <!-- Nhà cung cấp -->
+                        <!-- Nhà cung cấp (Nhân viên kho chỉ tra cứu; chỉ Quản lý thêm/sửa/xóa theo mục 2.2) -->
                         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
                             <div class="flex items-center justify-between">
                                 <h3 class="font-extrabold text-slate-800"><i class="fa-solid fa-truck-field text-[#005BAC] mr-2"></i>Nhà cung cấp</h3>
-                                <button onclick="openSupplierModal()" class="px-3 py-1.5 bg-[#005BAC] text-white text-xs font-bold rounded-lg">
+                                <button id="btn-add-ncc" onclick="openSupplierModal()" class="px-3 py-1.5 bg-[#005BAC] hover:bg-[#004482] text-white text-xs font-bold rounded-lg transition">
                                     <i class="fa-solid fa-plus mr-1"></i>Thêm NCC
                                 </button>
                             </div>
@@ -810,7 +781,7 @@
                                             <th class="px-3 py-2.5">Tên nhà cung cấp</th>
                                             <th class="px-3 py-2.5">SĐT</th>
                                             <th class="px-3 py-2.5">Địa chỉ</th>
-                                            <th class="px-3 py-2.5 text-center">Thao tác</th>
+                                            <th class="px-3 py-2.5 text-center ncc-admin-col">Thao tác</th>
                                         </tr>
                                     </thead>
                                     <tbody id="ncc-table-body" class="divide-y divide-slate-100"></tbody>
@@ -868,12 +839,12 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/js/api.js?v=3"></script>
-    <script src="/js/app.js?v=3"></script>
-    <script src="/js/pos.js?v=3"></script>
-    <script src="/js/kho.js?v=3"></script>
-    <script src="/js/danhmuc.js?v=3"></script>
-    <script src="/js/nhanvien.js?v=3"></script>
-    <script src="/js/thongke.js?v=3"></script>
+    <script src="/js/api.js?v=4"></script>
+    <script src="/js/app.js?v=4"></script>
+    <script src="/js/pos.js?v=4"></script>
+    <script src="/js/kho.js?v=4"></script>
+    <script src="/js/danhmuc.js?v=4"></script>
+    <script src="/js/nhanvien.js?v=4"></script>
+    <script src="/js/thongke.js?v=4"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
+
 from backend.bll.auth_bll import AuthBLL, get_current_user
 
-router = APIRouter(prefix="/api/auth", tags=["Xác thực"])
-auth_bll = AuthBLL()
+router = APIRouter(prefix="/api/auth", tags=["Xác thực & Phân quyền"])
 
 
 class LoginRequest(BaseModel):
@@ -14,11 +14,13 @@ class LoginRequest(BaseModel):
 @router.post("/login")
 def login(body: LoginRequest):
     try:
-        return auth_bll.login(body.ten_dang_nhap, body.mat_khau)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        return AuthBLL().login(body.ten_dang_nhap, body.mat_khau)
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
 @router.get("/me")
-def me(current_user=Depends(get_current_user)):
-    return {"user": current_user}
+def get_me(current_user=Depends(get_current_user)):
+    return current_user

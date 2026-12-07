@@ -1,6 +1,7 @@
 -- ============================================================================
 -- CƠ SỞ DỮ LIỆU HỆ THỐNG QUẢN LÝ KHO VÀ BÁN HÀNG - VPP THIÊN LONG
--- Tên CSDL: qlvpp_thienlong (8 bảng chuẩn mô hình ERD)
+-- Tên CSDL: qlvpp_thienlong (8 bảng chuẩn mô hình ERD - PostgreSQL 16)
+-- Nhóm 16 - Thực tập cơ sở ngành (IT6040004) - HaUI
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS DanhMuc (

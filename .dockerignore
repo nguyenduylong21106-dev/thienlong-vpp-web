@@ -1,9 +1,12 @@
 __pycache__/
 *.pyc
 *.pyo
-*.db
-*.sqlite3
+*.pyd
 .git/
+.gitignore
 .venv/
 venv/
+*.db
+*.sqlite3
 .env
+.DS_Store
