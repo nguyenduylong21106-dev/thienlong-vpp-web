@@ -2,10 +2,10 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from backend.bll.auth_bll import get_current_user, require_roles
-from backend.dal.danhmuc_dal import DanhMucDAL
+from backend.bll.danhmuc_bll import DanhMucBLL
 
 router = APIRouter(prefix="/api/danhmuc", tags=["Danh mục"])
-dal = DanhMucDAL()
+bll = DanhMucBLL()
 
 
 class DanhMucPayload(BaseModel):
@@ -16,36 +16,33 @@ class DanhMucPayload(BaseModel):
 
 @router.get("")
 def list_categories(user=Depends(get_current_user)):
-    return dal.get_all()
+    return bll.lay_danh_sach()
 
 
 @router.post("")
 def create_category(body: DanhMucPayload, user=Depends(require_roles(["Quản lý"]))):
-    ma_dm = (body.ma_dm or "").strip().upper()
-    ten_dm = body.ten_dm.strip()
-    if not ma_dm or not ten_dm:
-        raise HTTPException(status_code=400, detail="Vui lòng nhập đầy đủ Mã danh mục và Tên danh mục.")
-    if dal.get_by_id(ma_dm):
-        raise HTTPException(status_code=400, detail=f"Mã danh mục '{ma_dm}' đã tồn tại.")
-    dal.create(ma_dm, ten_dm, body.danh_muc_cha)
-    return dal.get_by_id(ma_dm)
+    try:
+        return bll.them_danh_muc(body.ma_dm, body.ten_dm, body.danh_muc_cha)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.put("/{ma_dm}")
 def update_category(ma_dm: str, body: DanhMucPayload, user=Depends(require_roles(["Quản lý"]))):
-    if not dal.get_by_id(ma_dm):
-        raise HTTPException(status_code=404, detail="Không tìm thấy danh mục.")
-    if body.danh_muc_cha == ma_dm:
-        raise HTTPException(status_code=400, detail="Danh mục cha không thể là chính nó.")
-    dal.update(ma_dm, body.ten_dm.strip(), body.danh_muc_cha)
-    return dal.get_by_id(ma_dm)
+    try:
+        return bll.cap_nhat_danh_muc(ma_dm, body.ten_dm, body.danh_muc_cha)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.delete("/{ma_dm}")
 def delete_category(ma_dm: str, user=Depends(require_roles(["Quản lý"]))):
-    if not dal.get_by_id(ma_dm):
-        raise HTTPException(status_code=404, detail="Không tìm thấy danh mục.")
-    if dal.count_products(ma_dm) > 0:
-        raise HTTPException(status_code=400, detail="Không thể xóa danh mục đang có sản phẩm.")
-    dal.delete(ma_dm)
-    return {"message": "Đã xóa danh mục thành công."}
+    try:
+        bll.xoa_danh_muc(ma_dm)
+        return {"message": "Đã xóa danh mục thành công."}
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

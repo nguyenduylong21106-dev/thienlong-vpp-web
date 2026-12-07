@@ -198,6 +198,30 @@ def _create_tables_if_needed():
                 conn.execute(stmt)
 
 
+def _ensure_seed_import_consistency():
+    """Đồng bộ số lượng 3 phiếu nhập mẫu (nếu CSDL cũ khởi tạo từ bản trước) để Tồn đầu kỳ >= 0."""
+    old_seed = execute_one(
+        "SELECT SoLuongNhap FROM ChiTietPhieuNhap WHERE MaPN = %s AND MaSP = %s",
+        ("PN00001", "SP008"),
+    )
+    if not old_seed or int(old_seed["soluongnhap"]) != 40:
+        return
+
+    updates = [
+        ("PN00001", [("SP001", 100, 3500), ("SP008", 10, 5500), ("SP011", 10, 6000)]),
+        ("PN00002", [("SP003", 25, 60000), ("SP014", 6, 7000)]),
+        ("PN00003", [("SP002", 60, 9000), ("SP009", 15, 30000)]),
+    ]
+    for mapn, items in updates:
+        for masp, sl, dg in items:
+            execute_non_query(
+                "UPDATE ChiTietPhieuNhap SET SoLuongNhap = %s, DonGiaNhap = %s, ThanhTien = %s WHERE MaPN = %s AND MaSP = %s",
+                (sl, dg, sl * dg, mapn, masp),
+            )
+        tong = sum(sl * dg for _, sl, dg in items)
+        execute_non_query("UPDATE PhieuNhap SET TongTienNhap = %s WHERE MaPN = %s", (tong, mapn))
+
+
 def seed_initial_data():
     # Wait briefly if PostgreSQL just came up
     for attempt in range(10):
@@ -211,6 +235,7 @@ def seed_initial_data():
 
     existing = execute_one("SELECT COUNT(*) AS cnt FROM NhanVien")
     if existing and int(existing["cnt"]) > 0:
+        _ensure_seed_import_consistency()
         return
 
     # 1. Seed DanhMuc
@@ -275,7 +300,7 @@ def seed_initial_data():
             sp,
         )
 
-    # 5. Seed PhieuNhap mẫu (trong 6 ngày gần đây)
+    # 5. Seed PhieuNhap mẫu (trong 6 ngày gần đây — đảm bảo Tồn đầu kỳ + Nhập - Xuất = Tồn cuối kỳ >= 0)
     now = datetime.now()
     sample_imports = [
         (
@@ -284,7 +309,7 @@ def seed_initial_data():
             "NV03",
             "NCC01",
             "Nhập lô bút Thiên Long đầu tháng",
-            [("SP001", 200, 3500), ("SP008", 40, 5500), ("SP011", 50, 6000)],
+            [("SP001", 100, 3500), ("SP008", 10, 5500), ("SP011", 10, 6000)],
         ),
         (
             "PN00002",
@@ -292,7 +317,7 @@ def seed_initial_data():
             "NV03",
             "NCC03",
             "Nhập giấy in Double A và giấy note",
-            [("SP003", 40, 60000), ("SP014", 30, 7000)],
+            [("SP003", 25, 60000), ("SP014", 6, 7000)],
         ),
         (
             "PN00003",
@@ -300,7 +325,7 @@ def seed_initial_data():
             "NV01",
             "NCC02",
             "Nhập bổ sung vở học sinh & sổ da",
-            [("SP002", 100, 9000), ("SP009", 30, 30000)],
+            [("SP002", 60, 9000), ("SP009", 15, 30000)],
         ),
     ]
     for mapn, ngay, manv, mancc, ghichu, items in sample_imports:
@@ -318,7 +343,7 @@ def seed_initial_data():
     # 6. Seed HoaDon mẫu (trải đều 7 ngày gần đây để Dashboard & Biểu đồ sinh động ngay lập tức)
     sp_map = {p[0]: (p[4], p[5]) for p in products}
     sample_invoices = [
-        ("HD00120", 6, "Nguyễn Minh Anh", "Tiền mặt", "NV02", [("SP001", 20), ("SP002", 10), ("SP006", 5)]),
+        ("HD00120", 6, "Nguyễn Minh Anh", "Tiền mặt", "NV02", [("SP001", 20), ("SP002", 10), ("SP006", 5), ("SP012", 5)]),
         ("HD00121", 5, "Công ty TNHH Sao Mai", "Chuyển khoản", "NV02", [("SP003", 5), ("SP007", 4), ("SP004", 6)]),
         ("HD00122", 4, "Trần Hoàng Nam", "Tiền mặt", "NV04", [("SP005", 1), ("SP001", 10), ("SP009", 2)]),
         ("HD00123", 3, "Lê Thị Lan", "Chuyển khoản", "NV02", [("SP003", 4), ("SP010", 8), ("SP013", 3)]),

@@ -62,9 +62,9 @@ thienlong-vpp-web/
 ├── database/init.sql           # Script khởi tạo 8 bảng chuẩn ERD
 ├── backend/
 │   ├── main.py                 # Khởi chạy FastAPI & phục vụ giao diện Web
-│   ├── dal/                    # Tầng Truy cập dữ liệu (DAL) - SQL thuần + Transaction
-│   ├── bll/                    # Tầng Xử lý nghiệp vụ (BLL) - Validation, phân quyền, tính toán
-│   └── routers/                # API Endpoints kết nối Frontend ↔ BLL
+│   ├── dal/                    # Tầng Truy cập dữ liệu (DAL) - 8 lớp DAL + SQL tham số hóa & Transaction
+│   ├── bll/                    # Tầng Xử lý nghiệp vụ (BLL) - 8 lớp BLL kiểm tra dữ liệu, phân quyền, tính toán
+│   └── routers/                # Tầng Giao tiếp API (8 Routers) kết nối Frontend ↔ BLL
 └── frontend/                   # Tầng Giao diện người dùng (Presentation / GUI)
     ├── index.html
     ├── css/style.css

@@ -15,6 +15,8 @@ async function initPOSView() {
         posProducts = prods;
         posCategories = cats;
         document.getElementById("pos-mahd").textContent = nextId.ma_hd;
+        const ngayEl = document.getElementById("pos-ngaylap");
+        if (ngayEl) ngayEl.textContent = new Date().toLocaleDateString("vi-VN");
         renderPOSCategories();
         renderPOSProducts();
         renderPOSCart();
@@ -154,13 +156,14 @@ function getCartTotal() {
 function renderPOSCart() {
     const tbody = document.getElementById("pos-cart-body");
     if (!posCart.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">
             <i class="fa-solid fa-cart-shopping text-2xl mb-1 block text-slate-300"></i>
             Giỏ hàng trống — chọn sản phẩm bên trái
         </td></tr>`;
     } else {
-        tbody.innerHTML = posCart.map((i) => `
+        tbody.innerHTML = posCart.map((i, idx) => `
         <tr class="hover:bg-slate-50">
+            <td class="px-2 py-2 text-center text-slate-400 font-semibold">${idx + 1}</td>
             <td class="px-2.5 py-2">
                 <div class="font-semibold text-slate-800 leading-tight">${escapeHtml(i.tensp)}</div>
                 <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(i.masp)} · Tồn: ${i.tonkho}</div>
@@ -435,12 +438,22 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("pos-search")?.addEventListener("input", renderPOSProducts);
     document.getElementById("pos-search")?.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
+            e.preventDefault();
             const kw = e.target.value.trim().toLowerCase();
+            if (!kw) return;
             const exact = posProducts.find((p) => p.masp.toLowerCase() === kw);
             if (exact) {
                 addToCart(exact.masp);
                 e.target.value = "";
                 renderPOSProducts();
+                return;
+            }
+            const matches = posProducts.filter(
+                (p) => (!posSelectedCat || p.madm === posSelectedCat) &&
+                    (p.masp.toLowerCase().includes(kw) || p.tensp.toLowerCase().includes(kw))
+            );
+            if (!matches.length) {
+                showToast("Không tìm thấy sản phẩm phù hợp!", "warning");
             }
         }
     });

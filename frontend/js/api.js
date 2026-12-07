@@ -42,7 +42,13 @@ async function apiRequest(url, options = {}) {
         throw new Error(data?.detail || "Phiên đăng nhập đã hết hạn.");
     }
     if (!resp.ok) {
-        throw new Error(data?.detail || "Đã xảy ra lỗi khi xử lý yêu cầu.");
+        let msg = "Đã xảy ra lỗi khi xử lý yêu cầu.";
+        if (typeof data?.detail === "string") {
+            msg = data.detail;
+        } else if (Array.isArray(data?.detail) && data.detail.length) {
+            msg = "Dữ liệu nhập không hợp lệ: vui lòng kiểm tra lại định dạng số và các trường bắt buộc.";
+        }
+        throw new Error(msg);
     }
     return data;
 }

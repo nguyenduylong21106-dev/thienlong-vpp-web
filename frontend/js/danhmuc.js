@@ -109,13 +109,20 @@ function openProductModal(maSp = null) {
 
     document.getElementById("product-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const soLuongTon = parseInt(document.getElementById("f-sp-ton").value, 10);
+        const giaNhap = parseFloat(document.getElementById("f-sp-gn").value);
+        const donGia = parseFloat(document.getElementById("f-sp-gb").value);
+        if (isNaN(soLuongTon) || soLuongTon < 0 || isNaN(giaNhap) || giaNhap < 0 || isNaN(donGia) || donGia <= 0) {
+            showToast("Vui lòng nhập số hợp lệ: Tồn kho >= 0, Giá nhập >= 0 và Giá bán > 0.", "warning");
+            return;
+        }
         const payload = {
             ma_sp: document.getElementById("f-sp-ma").value.trim(),
             ten_sp: document.getElementById("f-sp-ten").value.trim(),
             don_vi_tinh: document.getElementById("f-sp-dvt").value.trim(),
-            so_luong_ton: parseInt(document.getElementById("f-sp-ton").value, 10),
-            gia_nhap: parseFloat(document.getElementById("f-sp-gn").value),
-            don_gia: parseFloat(document.getElementById("f-sp-gb").value),
+            so_luong_ton: soLuongTon,
+            gia_nhap: giaNhap,
+            don_gia: donGia,
             ma_dm: document.getElementById("f-sp-dm").value,
             ghi_chu: document.getElementById("f-sp-gc").value.trim(),
         };

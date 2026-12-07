@@ -2,10 +2,10 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from backend.bll.auth_bll import get_current_user, require_roles
-from backend.dal.nhacungcap_dal import NhaCungCapDAL
+from backend.bll.nhacungcap_bll import NhaCungCapBLL
 
 router = APIRouter(prefix="/api/nhacungcap", tags=["Nhà cung cấp"])
-dal = NhaCungCapDAL()
+bll = NhaCungCapBLL()
 
 
 class NhaCungCapPayload(BaseModel):
@@ -17,33 +17,33 @@ class NhaCungCapPayload(BaseModel):
 
 @router.get("")
 def list_suppliers(search: str = "", user=Depends(get_current_user)):
-    return dal.get_all(search=search)
+    return bll.lay_danh_sach(search=search)
 
 
 @router.post("")
 def create_supplier(body: NhaCungCapPayload, user=Depends(require_roles(["Quản lý", "Nhân viên kho"]))):
-    ma_ncc = (body.ma_ncc or "").strip().upper()
-    if not ma_ncc or not body.ten_ncc.strip():
-        raise HTTPException(status_code=400, detail="Vui lòng nhập Mã NCC và Tên nhà cung cấp.")
-    if dal.get_by_id(ma_ncc):
-        raise HTTPException(status_code=400, detail=f"Mã nhà cung cấp '{ma_ncc}' đã tồn tại.")
-    dal.create(ma_ncc, body.ten_ncc.strip(), body.so_dien_thoai.strip(), body.dia_chi.strip())
-    return dal.get_by_id(ma_ncc)
+    try:
+        return bll.them_nha_cung_cap(body.ma_ncc, body.ten_ncc, body.so_dien_thoai, body.dia_chi)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.put("/{ma_ncc}")
 def update_supplier(ma_ncc: str, body: NhaCungCapPayload, user=Depends(require_roles(["Quản lý", "Nhân viên kho"]))):
-    if not dal.get_by_id(ma_ncc):
-        raise HTTPException(status_code=404, detail="Không tìm thấy nhà cung cấp.")
-    dal.update(ma_ncc, body.ten_ncc.strip(), body.so_dien_thoai.strip(), body.dia_chi.strip())
-    return dal.get_by_id(ma_ncc)
+    try:
+        return bll.cap_nhat_nha_cung_cap(ma_ncc, body.ten_ncc, body.so_dien_thoai, body.dia_chi)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.delete("/{ma_ncc}")
 def delete_supplier(ma_ncc: str, user=Depends(require_roles(["Quản lý"]))):
-    if not dal.get_by_id(ma_ncc):
-        raise HTTPException(status_code=404, detail="Không tìm thấy nhà cung cấp.")
-    if dal.has_imports(ma_ncc):
-        raise HTTPException(status_code=400, detail="Không thể xóa nhà cung cấp đã có phiếu nhập kho.")
-    dal.delete(ma_ncc)
-    return {"message": "Đã xóa nhà cung cấp thành công."}
+    try:
+        bll.xoa_nha_cung_cap(ma_ncc)
+        return {"message": "Đã xóa nhà cung cấp thành công."}
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

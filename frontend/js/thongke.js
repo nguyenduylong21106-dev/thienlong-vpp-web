@@ -52,6 +52,9 @@ async function loadThongKe() {
         renderCategoryChart(data.category_revenue || []);
         renderTopProductsTable(data.top_products || []);
         renderNXTTable(data.inventory_movement || []);
+        if (s.so_hoa_don === 0 && s.so_phieu_nhap === 0) {
+            showToast("Không có dữ liệu giao dịch phát sinh trong khoảng thời gian đã chọn.", "info");
+        }
     } catch (err) {
         showToast(err.message, "error");
     }
@@ -161,17 +164,22 @@ function renderTopProductsTable(list) {
 function renderNXTTable(list) {
     const tbody = document.getElementById("tk-nxt-table");
     if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">Không có dữ liệu.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Không có dữ liệu.</td></tr>`;
         return;
     }
-    tbody.innerHTML = list.map((p) => `
+    tbody.innerHTML = list.map((p) => {
+        const tonCuoi = p.ton_cuoi_ky ?? p.soluongton;
+        const tonDau = p.ton_dau_ky ?? (Number(tonCuoi) - Number(p.tong_nhap || 0) + Number(p.tong_xuat || 0));
+        return `
         <tr class="hover:bg-slate-50">
             <td class="px-3 py-2 font-mono text-xs font-bold text-[#005BAC]">${escapeHtml(p.masp)}</td>
             <td class="px-3 py-2 text-xs font-medium text-slate-800">${escapeHtml(p.tensp)}</td>
-            <td class="px-3 py-2 text-right text-xs font-semibold text-emerald-700">+${p.tong_nhap}</td>
-            <td class="px-3 py-2 text-right text-xs font-semibold text-amber-700">-${p.tong_xuat}</td>
-            <td class="px-3 py-2 text-right text-xs font-extrabold ${p.soluongton === 0 ? "text-red-600" : (p.soluongton <= 10 ? "text-amber-600" : "text-slate-900")}">${p.soluongton}</td>
-        </tr>`).join("");
+            <td class="px-2.5 py-2 text-right text-xs font-semibold text-slate-600">${tonDau}</td>
+            <td class="px-2.5 py-2 text-right text-xs font-semibold text-emerald-700">+${p.tong_nhap}</td>
+            <td class="px-2.5 py-2 text-right text-xs font-semibold text-amber-700">-${p.tong_xuat}</td>
+            <td class="px-3 py-2 text-right text-xs font-extrabold ${tonCuoi === 0 ? "text-red-600" : (tonCuoi <= 10 ? "text-amber-600" : "text-slate-900")}">${tonCuoi}</td>
+        </tr>`;
+    }).join("");
 }
 
 function exportThongKeCSV() {
@@ -180,8 +188,12 @@ function exportThongKeCSV() {
         return;
     }
     const nxt = latestReportData.inventory_movement || [];
-    const headers = ["Mã SP", "Tên sản phẩm", "Danh mục", "ĐVT", "Giá nhập", "Giá bán", "Nhập trong kỳ", "Xuất trong kỳ", "Tồn hiện tại"];
-    const rows = nxt.map((p) => [p.masp, p.tensp, p.tendm || "", p.donvitinh, p.gianhap, p.dongia, p.tong_nhap, p.tong_xuat, p.soluongton]);
+    const headers = ["Mã SP", "Tên sản phẩm", "Danh mục", "ĐVT", "Giá nhập", "Giá bán", "Tồn đầu kỳ", "Nhập trong kỳ", "Xuất trong kỳ", "Tồn cuối kỳ"];
+    const rows = nxt.map((p) => {
+        const tonCuoi = p.ton_cuoi_ky ?? p.soluongton;
+        const tonDau = p.ton_dau_ky ?? (Number(tonCuoi) - Number(p.tong_nhap || 0) + Number(p.tong_xuat || 0));
+        return [p.masp, p.tensp, p.tendm || "", p.donvitinh, p.gianhap, p.dongia, tonDau, p.tong_nhap, p.tong_xuat, tonCuoi];
+    });
     exportToExcelCSV(`BaoCao_NXT_${latestReportData.range.from_date}_den_${latestReportData.range.to_date}.csv`, headers, rows);
     showToast("Đã xuất tệp báo cáo Nhập - Xuất - Tồn (.csv) thành công!", "success");
 }

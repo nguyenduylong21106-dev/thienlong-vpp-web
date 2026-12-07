@@ -120,7 +120,7 @@ class ThongKeDAL:
     def get_inventory_movement(self, from_date: str, to_date: str) -> List[Dict[str, Any]]:
         start_ts = f"{from_date} 00:00:00"
         end_ts = f"{to_date} 23:59:59"
-        return execute_query(
+        rows = execute_query(
             """
             SELECT sp.MaSP, sp.TenSP, dm.TenDM, sp.DonViTinh, sp.GiaNhap, sp.DonGia, sp.SoLuongTon,
                    COALESCE((
@@ -134,10 +134,32 @@ class ThongKeDAL:
                        FROM ChiTietHoaDon cthd
                        JOIN HoaDon hd ON cthd.MaHD = hd.MaHD
                        WHERE cthd.MaSP = sp.MaSP AND hd.NgayLap >= %s AND hd.NgayLap <= %s
-                   ), 0) AS tong_xuat
+                   ), 0) AS tong_xuat,
+                   COALESCE((
+                       SELECT SUM(ctpn.SoLuongNhap)
+                       FROM ChiTietPhieuNhap ctpn
+                       JOIN PhieuNhap pn ON ctpn.MaPN = pn.MaPN
+                       WHERE ctpn.MaSP = sp.MaSP AND pn.NgayLap > %s
+                   ), 0) AS nhap_sau_ky,
+                   COALESCE((
+                       SELECT SUM(cthd.SoLuongBan)
+                       FROM ChiTietHoaDon cthd
+                       JOIN HoaDon hd ON cthd.MaHD = hd.MaHD
+                       WHERE cthd.MaSP = sp.MaSP AND hd.NgayLap > %s
+                   ), 0) AS xuat_sau_ky
             FROM SanPham sp
             LEFT JOIN DanhMuc dm ON sp.MaDM = dm.MaDM
             ORDER BY sp.SoLuongTon ASC, sp.MaSP ASC
             """,
-            (start_ts, end_ts, start_ts, end_ts),
+            (start_ts, end_ts, start_ts, end_ts, end_ts, end_ts),
         )
+        for r in rows:
+            ton_hien_tai = int(r["soluongton"] or 0)
+            nhap_ky = int(r["tong_nhap"] or 0)
+            xuat_ky = int(r["tong_xuat"] or 0)
+            nhap_sau = int(r.pop("nhap_sau_ky", 0) or 0)
+            xuat_sau = int(r.pop("xuat_sau_ky", 0) or 0)
+            ton_cuoi_ky = ton_hien_tai - nhap_sau + xuat_sau
+            r["ton_dau_ky"] = ton_cuoi_ky - nhap_ky + xuat_ky
+            r["ton_cuoi_ky"] = ton_cuoi_ky
+        return rows

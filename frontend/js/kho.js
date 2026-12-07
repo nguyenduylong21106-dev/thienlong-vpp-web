@@ -1,6 +1,7 @@
 let khoTonKhoCache = [];
 let khoProductsList = [];
 let importDraftItems = [];
+let lastSavedImportSlip = null;
 
 async function initKhoView() {
     switchKhoTab("tonkho");
@@ -127,12 +128,33 @@ async function initImportForm() {
             nccs.map((n) => `<option value="${escapeHtml(n.mancc)}">${escapeHtml(n.tenncc)} (${escapeHtml(n.mancc)})</option>`).join("");
         if (prevNcc) nccSel.value = prevNcc;
 
-        const spSel = document.getElementById("pn-sp-select");
-        spSel.innerHTML = `<option value="">-- Chọn sản phẩm cần nhập --</option>` +
-            prods.map((p) => `<option value="${escapeHtml(p.masp)}">${escapeHtml(p.masp)} — ${escapeHtml(p.tensp)} (Tồn: ${p.soluongton})</option>`).join("");
+        const searchEl = document.getElementById("pn-sp-search");
+        if (searchEl) searchEl.value = "";
+        filterImportProductOptions();
         renderImportDraftTable();
     } catch (err) {
         showToast(err.message, "error");
+    }
+}
+
+function filterImportProductOptions() {
+    const kw = (document.getElementById("pn-sp-search")?.value || "").trim().toLowerCase();
+    const spSel = document.getElementById("pn-sp-select");
+    const prevVal = spSel.value;
+    const filtered = khoProductsList.filter(
+        (p) => !kw || p.masp.toLowerCase().includes(kw) || p.tensp.toLowerCase().includes(kw)
+    );
+    if (!filtered.length) {
+        spSel.innerHTML = `<option value="">-- Không có trong danh mục (Đề nghị Quản lý thêm trước) --</option>`;
+        return;
+    }
+    spSel.innerHTML = `<option value="">-- Chọn sản phẩm cần nhập --</option>` +
+        filtered.map((p) => `<option value="${escapeHtml(p.masp)}">${escapeHtml(p.masp)} — ${escapeHtml(p.tensp)} (Tồn: ${p.soluongton})</option>`).join("");
+    if (filtered.some((p) => p.masp === prevVal)) {
+        spSel.value = prevVal;
+    } else if (kw && filtered.length === 1) {
+        spSel.value = filtered[0].masp;
+        onImportProductSelect();
     }
 }
 
@@ -212,8 +234,30 @@ function renderImportDraftTable() {
 function resetImportForm() {
     importDraftItems = [];
     document.getElementById("pn-ghichu").value = "";
+    document.getElementById("pn-ncc").value = "";
+    const searchEl = document.getElementById("pn-sp-search");
+    if (searchEl) searchEl.value = "";
+    filterImportProductOptions();
     renderImportDraftTable();
-    showToast("Đã làm trống biểu mẫu phiếu nhập.", "info");
+}
+
+async function cancelImportForm() {
+    if (importDraftItems.length > 0) {
+        if (!confirm("Bạn có chắc chắn muốn hủy phiếu nhập đang thao tác và quay về màn hình Tồn kho?")) {
+            return;
+        }
+    }
+    resetImportForm();
+    showToast("Đã hủy thao tác lập phiếu nhập.", "info");
+    await switchKhoTab("tonkho");
+}
+
+function reprintLastImportSlip() {
+    if (!lastSavedImportSlip) {
+        showToast("Chưa có phiếu nhập nào vừa lưu trong phiên. Bạn có thể xem/in tại tab Lịch sử phiếu nhập.", "info");
+        return;
+    }
+    showImportSlipModal(lastSavedImportSlip);
 }
 
 async function submitImportSlip() {
@@ -239,6 +283,7 @@ async function submitImportSlip() {
                 })),
             }),
         });
+        lastSavedImportSlip = slip;
         importDraftItems = [];
         document.getElementById("pn-ghichu").value = "";
         showToast(`Lưu phiếu nhập ${slip.mapn} thành công! Tồn kho đã được cộng dồn.`, "success");
