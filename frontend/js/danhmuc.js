@@ -110,9 +110,9 @@ function openProductModal(maSp = '') {
                         class="w-full px-3 py-2 rounded-xl border border-slate-300">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">Số lượng tồn *</label>
-                    <input id="f-sp-ton" type="number" min="0" required value="${editing ? editing.soluongton : 0}"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">${editing ? 'Số lượng tồn (qua Kho/POS)' : 'Số lượng tồn đầu kỳ *'}</label>
+                    <input id="f-sp-ton" type="number" min="0" required value="${editing ? editing.soluongton : 0}" ${editing ? 'readonly title="Tồn kho được cập nhật tự động qua Phiếu nhập kho và Hóa đơn bán hàng"' : ''}
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 ${editing ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}">
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -123,7 +123,7 @@ function openProductModal(maSp = '') {
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">Giá bán (VNĐ) *</label>
-                    <input id="f-sp-gb" type="number" min="0" step="500" required value="${editing ? Math.round(editing.dongia) : 0}"
+                    <input id="f-sp-gb" type="number" min="500" step="500" required value="${editing ? Math.round(editing.dongia) : 5000}"
                         class="w-full px-3 py-2 rounded-xl border border-slate-300">
                 </div>
             </div>
@@ -152,6 +152,14 @@ function openProductModal(maSp = '') {
             ma_dm: document.getElementById('f-sp-dm').value,
             ghi_chu: document.getElementById('f-sp-gc').value.trim(),
         };
+        if (payload.don_gia <= 0) {
+            showToast('Giá bán lẻ niêm yết phải lớn hơn 0.', 'warning');
+            return;
+        }
+        if (payload.don_gia < payload.gia_nhap) {
+            showToast('Giá bán niêm yết không được nhỏ hơn giá nhập.', 'warning');
+            return;
+        }
         try {
             if (editing) {
                 await apiRequest(`/api/sanpham/${encodeURIComponent(editing.masp)}`, {

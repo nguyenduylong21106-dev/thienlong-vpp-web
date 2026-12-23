@@ -92,6 +92,16 @@ class PhieuNhapDAL:
         ngay_lap = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         with get_connection() as conn:
+            def fetch_all(sql: str, params=()):
+                q = _adapt_sql(sql)
+                if USE_POSTGRES:
+                    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                        cur.execute(q, params)
+                        return [_normalize_row(r) for r in cur.fetchall()]
+                else:
+                    cur = conn.execute(q, params)
+                    return [_normalize_row(r) for r in cur.fetchall()]
+
             def fetch_one(sql: str, params):
                 q = _adapt_sql(sql)
                 if USE_POSTGRES:
@@ -112,6 +122,14 @@ class PhieuNhapDAL:
                 else:
                     conn.execute(q, params)
 
+            if not ma_pn or fetch_one("SELECT MaPN FROM PhieuNhap WHERE MaPN = %s", (ma_pn,)):
+                max_num = 0
+                for r in fetch_all("SELECT MaPN FROM PhieuNhap"):
+                    m = re.search(r"(\d+)$", str(r.get("mapn", "")))
+                    if m:
+                        max_num = max(max_num, int(m.group(1)))
+                ma_pn = f"PN{max_num + 1:05d}"
+
             ncc = fetch_one("SELECT MaNCC FROM NhaCungCap WHERE MaNCC = %s", (ma_ncc,))
             if not ncc:
                 raise ValueError(f"Nhà cung cấp '{ma_ncc}' không tồn tại trong hệ thống.")
@@ -122,7 +140,12 @@ class PhieuNhapDAL:
                 ma_sp = item["ma_sp"]
                 sl = int(item["so_luong_nhap"])
                 dg = float(item["don_gia_nhap"])
-                sp = fetch_one("SELECT MaSP, TenSP FROM SanPham WHERE MaSP = %s", (ma_sp,))
+                lock_sp_sql = (
+                    "SELECT MaSP, TenSP FROM SanPham WHERE MaSP = %s FOR UPDATE"
+                    if USE_POSTGRES
+                    else "SELECT MaSP, TenSP FROM SanPham WHERE MaSP = %s"
+                )
+                sp = fetch_one(lock_sp_sql, (ma_sp,))
                 if not sp:
                     raise ValueError(
                         f"Sản phẩm '{ma_sp}' chưa có trong danh mục. Vui lòng đề nghị Quản lý bổ sung trước."

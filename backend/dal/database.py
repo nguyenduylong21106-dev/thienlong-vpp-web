@@ -229,13 +229,9 @@ def init_schema() -> None:
                 conn.execute(stmt)
 
 
-def seed_initial_data() -> None:
-    """Tự động khởi tạo 8 bảng và nạp bộ dữ liệu mẫu chuẩn báo cáo (chỉ chạy 1 lần khi CSDL trống)."""
+def reset_demo_data() -> None:
+    """Khôi phục toàn bộ 8 bảng về bộ dữ liệu mẫu chuẩn báo cáo (15 SP: 3 sắp hết, 2 hết hàng; 3 PN; 8 HĐ)."""
     init_schema()
-    check = execute_one("SELECT COUNT(*) AS cnt FROM DanhMuc")
-    if check and int(check.get("cnt", 0)) > 0:
-        return
-
     now = datetime.now()
 
     def ts(days_ago: int, hour: int, minute: int) -> str:
@@ -268,7 +264,7 @@ def seed_initial_data() -> None:
         ("NCC04", "Nhà phân phối VPP Deli & Kokuyo Miền Bắc", "024 3556 7788", "Số 88 Khuất Duy Tiến, Thanh Xuân, Hà Nội"),
     ]
 
-    # 4. 15 Sản phẩm (Khớp 100% Bảng 3.2 & Hình 3.6: 3 sắp hết <=10, 2 hết hàng = 0)
+    # 4. 15 Sản phẩm (Khớp 100% Bảng 3.2 & Mục 3.3.3: 3 sắp hết <= 10, 2 hết hàng = 0)
     san_phams = [
         ("SP001", "Bút bi Thiên Long TL-027 xanh", "Chiếc", 150, 3500, 5000, "DM01", "Bán chạy"),
         ("SP002", "Vở ô ly Hồng Hà 96 trang", "Quyển", 80, 9000, 12000, "DM02", "Chuẩn học sinh"),
@@ -288,9 +284,9 @@ def seed_initial_data() -> None:
     ]
     sp_map = {s[0]: {"gia_nhap": s[4], "don_gia": s[5]} for s in san_phams}
 
-    # 5. 3 Phiếu nhập & 7 Chi tiết phiếu nhập (đảm bảo Tồn đầu >= 0 cho mọi SP)
+    # 5. 3 Phiếu nhập (PN00001..PN00003 -> mã kế tiếp PN00004) & 7 Chi tiết phiếu nhập (Tồn đầu >= 0 cho mọi SP)
     phieu_nhaps_raw = [
-        ("PN00001", ts(6, 8, 30), "NV03", "NCC01", "Nhập đợt đầu tuần từ Thiên Long", [
+        ("PN00001", ts(6, 8, 30), "NV03", "NCC01", "Nhập bổ sung đợt đầu tuần từ Tập đoàn Thiên Long", [
             ("SP001", 100, 3500),
             ("SP008", 10, 5500),
             ("SP011", 12, 6000),
@@ -305,8 +301,7 @@ def seed_initial_data() -> None:
         ]),
     ]
 
-    # 6. 8 Hóa đơn (HD00120..HD00127 -> hóa đơn kế tiếp là HD00128 khớp TC_POS_01 & Hình 3.8)
-    # Tổng cộng 25 dòng ChiTietHoaDon phân bố đều 7 ngày gần nhất
+    # 6. 8 Hóa đơn (HD00120..HD00127 -> hóa đơn kế tiếp là HD00128 khớp TC_POS_01)
     hoa_dons_raw = [
         ("HD00120", ts(6, 10, 15), "Trần Minh Anh", "Tiền mặt", 250000, "NV02", [
             ("SP001", 10), ("SP002", 5), ("SP006", 10), ("SP010", 5),
@@ -335,13 +330,25 @@ def seed_initial_data() -> None:
     ]
 
     with get_connection() as conn:
-        def run(sql: str, params: Tuple):
+        def run(sql: str, params: Tuple = ()):
             q = _adapt_sql(sql)
             if USE_POSTGRES:
                 with conn.cursor() as cur:
                     cur.execute(q, params)
             else:
                 conn.execute(q, params)
+
+        for tbl in (
+            "ChiTietHoaDon",
+            "HoaDon",
+            "ChiTietPhieuNhap",
+            "PhieuNhap",
+            "SanPham",
+            "NhaCungCap",
+            "NhanVien",
+            "DanhMuc",
+        ):
+            run(f"DELETE FROM {tbl}")
 
         for row in danh_mucs:
             run("INSERT INTO DanhMuc (MaDM, TenDM, DanhMucCha) VALUES (%s, %s, %s)", row)
@@ -396,3 +403,17 @@ def seed_initial_data() -> None:
                     "VALUES (%s, %s, %s, %s, %s, %s)",
                     (ma_hd, ma_sp, sl, dg, gn, sl * dg),
                 )
+
+
+def seed_initial_data() -> None:
+    """Tự động khởi tạo 8 bảng và đồng bộ dữ liệu mẫu chuẩn báo cáo khi CSDL trống hoặc đang ở bản seed thử nghiệm cũ."""
+    init_schema()
+    check = execute_one("SELECT COUNT(*) AS cnt FROM DanhMuc")
+    if not check or int(check.get("cnt", 0)) == 0:
+        reset_demo_data()
+        return
+
+    # Tự động chuẩn hóa 1 lần nếu CSDL đang lưu bản seed cũ trước khi đồng bộ báo cáo
+    pn1 = execute_one("SELECT GhiChu FROM PhieuNhap WHERE MaPN = %s", ("PN00001",))
+    if pn1 and pn1.get("ghichu") != "Nhập bổ sung đợt đầu tuần từ Tập đoàn Thiên Long":
+        reset_demo_data()

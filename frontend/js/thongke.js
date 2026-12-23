@@ -216,3 +216,16 @@ function exportThongKeCSV() {
     exportToExcelCSV(fname, headers, rows);
     showToast('Đã xuất tệp báo cáo Nhập – Xuất – Tồn Excel (.csv)!', 'success');
 }
+
+async function resetStandardDemoData() {
+    if (!confirm('Khôi phục toàn bộ dữ liệu về bộ dữ liệu mẫu chuẩn báo cáo (15 sản phẩm, 3 phiếu nhập, 8 hóa đơn)?')) {
+        return;
+    }
+    try {
+        const res = await apiRequest('/api/thongke/reset-demo', { method: 'POST' });
+        showToast(res.message || 'Đã khôi phục dữ liệu mẫu chuẩn báo cáo!', 'success');
+        await loadThongKe();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}

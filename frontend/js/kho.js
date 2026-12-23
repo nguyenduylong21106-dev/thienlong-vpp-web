@@ -299,8 +299,9 @@ async function submitImportSlip() {
         khoLastImportSlip = slip;
         khoImportItems = [];
         document.getElementById('pn-ghichu').value = '';
+        document.getElementById('pn-ncc').value = '';
         showToast(`Đã lưu phiếu nhập ${slip.mapn} và cập nhật tồn kho thành công!`, 'success');
-        await initImportForm();
+        switchKhoTab('tonkho');
         showImportSlipModal(slip);
     } catch (err) {
         showToast(err.message, 'error');

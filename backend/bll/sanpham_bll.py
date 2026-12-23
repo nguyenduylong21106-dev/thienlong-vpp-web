@@ -44,8 +44,12 @@ class SanPhamBLL:
             raise ValueError(f"Danh mục '{ma_dm}' không tồn tại.")
         if so_luong_ton < 0:
             raise ValueError("Số lượng tồn kho không được âm.")
-        if gia_nhap < 0 or don_gia < 0:
-            raise ValueError("Giá nhập và giá bán không được âm.")
+        if gia_nhap < 0:
+            raise ValueError("Giá nhập không được âm.")
+        if don_gia <= 0:
+            raise ValueError("Giá bán lẻ niêm yết phải lớn hơn 0.")
+        if don_gia < gia_nhap:
+            raise ValueError("Giá bán niêm yết không được nhỏ hơn giá nhập để tránh bán dưới giá vốn.")
 
         self.sp_dal.create(ma_sp, ten_sp, don_vi_tinh, so_luong_ton, gia_nhap, don_gia, ma_dm, ghi_chu)
         return self.sp_dal.get_by_id(ma_sp) or {"masp": ma_sp}
@@ -61,7 +65,8 @@ class SanPhamBLL:
         ma_dm: str,
         ghi_chu: str = "",
     ) -> Dict[str, Any]:
-        if not self.sp_dal.get_by_id(ma_sp):
+        existing = self.sp_dal.get_by_id(ma_sp)
+        if not existing:
             raise ValueError(f"Không tìm thấy sản phẩm '{ma_sp}'.")
         ten_sp = (ten_sp or "").strip()
         don_vi_tinh = (don_vi_tinh or "").strip()
@@ -74,8 +79,18 @@ class SanPhamBLL:
             raise ValueError(f"Danh mục '{ma_dm}' không tồn tại.")
         if so_luong_ton < 0:
             raise ValueError("Số lượng tồn kho không được âm.")
-        if gia_nhap < 0 or don_gia < 0:
-            raise ValueError("Giá nhập và giá bán không được âm.")
+        if gia_nhap < 0:
+            raise ValueError("Giá nhập không được âm.")
+        if don_gia <= 0:
+            raise ValueError("Giá bán lẻ niêm yết phải lớn hơn 0.")
+        if don_gia < gia_nhap:
+            raise ValueError("Giá bán niêm yết không được nhỏ hơn giá nhập để tránh bán dưới giá vốn.")
+
+        current_ton = int(existing.get("soluongton", 0))
+        if int(so_luong_ton) != current_ton and self.sp_dal.has_transactions(ma_sp):
+            raise ValueError(
+                "Sản phẩm đã phát sinh giao dịch; số lượng tồn kho chỉ được cập nhật qua Phiếu nhập kho hoặc Hóa đơn bán hàng để bảo toàn đối soát Nhập – Xuất – Tồn."
+            )
 
         self.sp_dal.update(ma_sp, ten_sp, don_vi_tinh, so_luong_ton, gia_nhap, don_gia, ma_dm, ghi_chu)
         return self.sp_dal.get_by_id(ma_sp) or {"masp": ma_sp}

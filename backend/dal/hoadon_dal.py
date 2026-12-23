@@ -107,6 +107,16 @@ class HoaDonDAL:
         ngay_lap = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         with get_connection() as conn:
+            def fetch_all(sql: str, params=()):
+                q = _adapt_sql(sql)
+                if USE_POSTGRES:
+                    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+                        cur.execute(q, params)
+                        return [_normalize_row(r) for r in cur.fetchall()]
+                else:
+                    cur = conn.execute(q, params)
+                    return [_normalize_row(r) for r in cur.fetchall()]
+
             def fetch_one(sql: str, params):
                 q = _adapt_sql(sql)
                 if USE_POSTGRES:
@@ -126,6 +136,14 @@ class HoaDonDAL:
                         cur.execute(q, params)
                 else:
                     conn.execute(q, params)
+
+            if not ma_hd or fetch_one("SELECT MaHD FROM HoaDon WHERE MaHD = %s", (ma_hd,)):
+                max_num = 0
+                for r in fetch_all("SELECT MaHD FROM HoaDon"):
+                    m = re.search(r"(\d+)$", str(r.get("mahd", "")))
+                    if m:
+                        max_num = max(max_num, int(m.group(1)))
+                ma_hd = f"HD{max_num + 1:05d}"
 
             tong_tien = 0.0
             prepared = []

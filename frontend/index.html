@@ -28,7 +28,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="/css/style.css?v=4">
+    <link rel="stylesheet" href="/css/style.css?v=5">
 </head>
 <body class="min-h-screen antialiased">
 
@@ -241,10 +241,13 @@
                                 <i class="fa-solid fa-filter mr-1"></i>Xem báo cáo
                             </button>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <button onclick="setQuickRange(0)" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">Hôm nay</button>
                             <button onclick="setQuickRange(7)" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">7 ngày</button>
                             <button onclick="setQuickRange(30)" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50">30 ngày</button>
+                            <button onclick="resetStandardDemoData()" title="Khôi phục bộ dữ liệu mẫu chuẩn báo cáo" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>Dữ liệu mẫu
+                            </button>
                             <button onclick="exportThongKeCSV()" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
                                 <i class="fa-solid fa-file-excel mr-1"></i>Xuất Excel
                             </button>
@@ -539,7 +542,7 @@
                             </div>
                             <div class="bg-blue-50 rounded-2xl p-4 border border-blue-200 shadow-sm">
                                 <div class="text-xs font-bold text-[#005BAC] uppercase">Tổng giá trị tồn kho</div>
-                                <div id="kho-sum-value" class="text-xl font-extrabold text-[#005BAC] mt-1">0 đ</div>
+                                <div id="kho-sum-value" class="text-lg xl:text-xl font-extrabold text-[#005BAC] mt-1 whitespace-nowrap">0 đ</div>
                             </div>
                         </div>
 
@@ -839,12 +842,12 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/js/api.js?v=4"></script>
-    <script src="/js/app.js?v=4"></script>
-    <script src="/js/pos.js?v=4"></script>
-    <script src="/js/kho.js?v=4"></script>
-    <script src="/js/danhmuc.js?v=4"></script>
-    <script src="/js/nhanvien.js?v=4"></script>
-    <script src="/js/thongke.js?v=4"></script>
+    <script src="/js/api.js?v=5"></script>
+    <script src="/js/app.js?v=5"></script>
+    <script src="/js/pos.js?v=5"></script>
+    <script src="/js/kho.js?v=5"></script>
+    <script src="/js/danhmuc.js?v=5"></script>
+    <script src="/js/nhanvien.js?v=5"></script>
+    <script src="/js/thongke.js?v=5"></script>
 </body>
 </html>

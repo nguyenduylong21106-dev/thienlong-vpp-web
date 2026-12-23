@@ -16,3 +16,8 @@ def get_thong_ke(
         return ThongKeBLL().lay_bao_cao_tong_hop(from_date=from_date, to_date=to_date)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/reset-demo")
+def reset_demo(current_user=Depends(require_roles(["Quản lý"]))):
+    return ThongKeBLL().khoi_phuc_du_lieu_mau()

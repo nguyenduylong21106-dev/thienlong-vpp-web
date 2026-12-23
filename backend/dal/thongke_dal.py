@@ -1,8 +1,10 @@
 from typing import Any, Dict, List
-from backend.dal.database import date_only_sql, execute_one, execute_query
+from backend.dal.database import date_only_sql, execute_one, execute_query, reset_demo_data
 
 
 class ThongKeDAL:
+    def reset_standard_demo_data(self) -> None:
+        reset_demo_data()
     def get_overview(self, from_ts: str, to_ts: str) -> Dict[str, Any]:
         sales = execute_one(
             """

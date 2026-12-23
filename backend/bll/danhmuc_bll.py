@@ -41,8 +41,18 @@ class DanhMucBLL:
         if cha:
             if cha == ma_dm:
                 raise ValueError("Danh mục cha không thể là chính nó.")
-            if not self.dm_dal.get_by_id(cha):
+            parent = self.dm_dal.get_by_id(cha)
+            if not parent:
                 raise ValueError(f"Danh mục cha '{cha}' không tồn tại.")
+            # Chống chu trình tham chiếu vòng cha - con (VD: DM01 -> DM02 -> DM01)
+            visited = {ma_dm}
+            curr = cha
+            while curr:
+                if curr in visited:
+                    raise ValueError("Không thể chọn danh mục con làm danh mục cha (gây vòng lặp phân cấp).")
+                visited.add(curr)
+                node = self.dm_dal.get_by_id(curr)
+                curr = (node.get("danhmuccha") or "").strip() if node else ""
 
         self.dm_dal.update(ma_dm, ten_dm, cha)
         return self.dm_dal.get_by_id(ma_dm) or {"madm": ma_dm, "tendm": ten_dm}

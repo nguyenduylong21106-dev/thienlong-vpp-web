@@ -36,3 +36,7 @@ class ThongKeBLL:
             "top_products": self.tk_dal.get_top_products(from_ts, to_ts),
             "inventory_movement": self.tk_dal.get_inventory_movement(from_ts, to_ts),
         }
+
+    def khoi_phuc_du_lieu_mau(self) -> Dict[str, str]:
+        self.tk_dal.reset_standard_demo_data()
+        return {"message": "Đã khôi phục bộ dữ liệu mẫu chuẩn báo cáo thành công."}
